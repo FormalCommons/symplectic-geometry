@@ -48,6 +48,11 @@ real space, there is a smooth cut-off `χ` on `E`, equal to `1` near the origin,
 support pulls back through the centred chart to a compact subset of any given neighbourhood of `x`
 (`exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset`, a case of
 `OpenPartialHomeomorph.exists_contDiff_isCompact_source_inter_preimage_tsupport_subset`).
+On a Hausdorff manifold, finitely many distinct points get such cut-offs at once, with pairwise
+disjoint compact pull-backs inside a given neighbourhood of all of them
+(`exists_contDiff_pairwiseDisjoint_centeredExtChartAt_source_inter_preimage_tsupport`): the
+points are first separated by pairwise disjoint neighbourhoods
+(`Set.PairwiseDisjoint.exists_mem_filter`).
 
 ## Main definitions
 
@@ -220,6 +225,38 @@ theorem exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupp
   simpa only [centeredExtChartAt_self] using
     (centeredExtChartAt I x).exists_contDiff_isCompact_source_inter_preimage_tsupport_subset
       (mem_centeredExtChartAt_source I x) hU
+
+/-- **Cut-offs at finitely many distinct points.** On a Hausdorff manifold modelled on a
+finite-dimensional real space through a boundaryless `I`, let the points `p i`, `i ∈ s`, be
+distinct and let `V` be a neighbourhood of each of them. Then there are smooth `χ i : E → ℝ`,
+`i ∈ s`, with values in `[0, 1]`, equal to `1` near `0` and with compact support, such that the
+sets `Lᵢ` of points of the source of the centred chart at `p i` that it sends into
+`tsupport (χ i)` are compact, closed, contained in `V` and pairwise disjoint. -/
+theorem exists_contDiff_pairwiseDisjoint_centeredExtChartAt_source_inter_preimage_tsupport
+    {κ E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M] [T2Space M]
+    (I : ModelWithCorners ℝ E H) [I.Boundaryless] {s : Finset κ} {p : κ → M}
+    (hp : Set.InjOn p s) {V : Set M} (hV : ∀ i ∈ s, V ∈ 𝓝 (p i)) :
+    ∃ χ : κ → E → ℝ, (∀ i ∈ s, ContDiff ℝ ∞ (χ i) ∧ (∀ w, 0 ≤ χ i w ∧ χ i w ≤ 1) ∧
+        χ i =ᶠ[𝓝 0] 1 ∧ HasCompactSupport (χ i) ∧
+        IsCompact ((centeredExtChartAt I (p i)).source ∩
+          centeredExtChartAt I (p i) ⁻¹' tsupport (χ i)) ∧
+        IsClosed ((centeredExtChartAt I (p i)).source ∩
+          centeredExtChartAt I (p i) ⁻¹' tsupport (χ i)) ∧
+        (centeredExtChartAt I (p i)).source ∩
+          centeredExtChartAt I (p i) ⁻¹' tsupport (χ i) ⊆ V) ∧
+      (s : Set κ).PairwiseDisjoint fun i ↦ (centeredExtChartAt I (p i)).source ∩
+        centeredExtChartAt I (p i) ⁻¹' tsupport (χ i) := by
+  -- Separate the distinct points `p i` by pairwise disjoint neighbourhoods `U i`.
+  obtain ⟨U, hU, hUd⟩ := Set.PairwiseDisjoint.exists_mem_filter (l := fun i ↦ 𝓝 (p i))
+    (fun i hi j hj hij ↦ disjoint_nhds_nhds.2 (hp.ne hi hj hij)) s.finite_toSet
+  -- Take at each `p i` a cut-off whose set `Lᵢ` is compact and lies in `U i ∩ V`.
+  choose! χ hχ using fun i (hi : i ∈ s) ↦
+    exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset
+      I (p i) (Filter.inter_mem (hU i) (hV i hi))
+  refine ⟨χ, fun i hi ↦ ?_, hUd.mono_on fun i hi ↦ (hχ i hi).2.2.2.2.2.trans inter_subset_left⟩
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ := hχ i hi
+  exact ⟨h₁, h₂, h₃, h₄, h₅, h₅.isClosed, h₆.trans inter_subset_right⟩
 
 end SymplecticGeometry
 

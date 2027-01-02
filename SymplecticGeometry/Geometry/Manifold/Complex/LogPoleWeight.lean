@@ -64,10 +64,6 @@ the closed support of `χ`.
   `SymplecticGeometry.monotoneOn_sum_logPoleWeight`,
   `SymplecticGeometry.exists_abs_sum_logPoleWeight_le` (outside a neighbourhood of every `p i`)
   and `SymplecticGeometry.exists_neg_mul_inner_le_re_manifoldLeviForm_sum_logPoleWeight`.
-* `exists_contDiff_pairwiseDisjoint_centeredExtChartAt_source_inter_preimage_tsupport`: on a
-  Hausdorff manifold, for distinct points `p i`, `i ∈ s`, and a neighbourhood `V` of all of them,
-  cut-offs `χ i` whose sets `Lᵢ` are compact, closed, pairwise disjoint and inside `V`, so that
-  the results above on sums apply to them.
 
 Each result for one point is the corresponding fact of `Cutoff.lean` carried through `z`. For
 smoothness, the weight is a smooth function on `E` read in `z`, a chart of the maximal atlas
@@ -77,8 +73,8 @@ closed set `L`, so in the source of `z`, and Tau Ceti's
 for which `L` is compact and lies in a given neighbourhood of `p` comes from
 `exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset` in
 `Geometry/Manifold/CenteredExtChartAt.lean`; on a Hausdorff manifold that compact `L` is closed.
-For finitely many distinct points, separate them first by pairwise disjoint neighbourhoods
-(`Set.PairwiseDisjoint.exists_mem_filter`) and take each `χ i` with `Lᵢ` inside its own one.
+For finitely many distinct points, cut-offs with pairwise disjoint such sets come from
+`exists_contDiff_pairwiseDisjoint_centeredExtChartAt_source_inter_preimage_tsupport` there.
 
 For the lower bound on the Levi form, at a point `x ∈ L` the Levi form is read in the chart at
 `p`, with Tau Ceti's `TauCeti.manifoldLeviForm_tangentCoordChange`, as in
@@ -105,7 +101,7 @@ disjointness.
 public section
 
 open Set Filter Topology TauCeti Bundle
-open scoped Manifold InnerProductSpace ContDiff
+open scoped Manifold InnerProductSpace
 
 namespace SymplecticGeometry
 
@@ -424,37 +420,6 @@ theorem exists_abs_sum_logPoleWeight_le {s : Finset κ} {p : κ → M} {T : κ �
   refine ⟨∑ i ∈ s, C i, fun δ hδ x hx ↦ ?_⟩
   rw [Finset.sum_apply]
   exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i hi ↦ hC i hi δ hδ x hx)
-
-/-- **Cut-offs at finitely many distinct points.** On a Hausdorff manifold modelled on a
-finite-dimensional complex space, let the points `p i`, `i ∈ s`, be distinct and let `V` be a
-neighbourhood of each of them. Then there are smooth `χ i : E → ℝ`, `i ∈ s`, with values in
-`[0, 1]`, equal to `1` near `0` and with compact support, such that the sets `Lᵢ` of points of the
-source of the centred chart `zᵢ` at `p i` that `zᵢ` sends into `tsupport (χ i)` are compact,
-closed, contained in `V` and pairwise disjoint. These are the hypotheses on the `χ i` of the
-results above on sums of weights. -/
-theorem exists_contDiff_pairwiseDisjoint_centeredExtChartAt_source_inter_preimage_tsupport
-    [FiniteDimensional ℂ E] [T2Space M] {s : Finset κ} {p : κ → M} (hp : Set.InjOn p s)
-    {V : Set M} (hV : ∀ i ∈ s, V ∈ 𝓝 (p i)) :
-    ∃ χ : κ → E → ℝ, (∀ i ∈ s, ContDiff ℝ ∞ (χ i) ∧ (∀ w, 0 ≤ χ i w ∧ χ i w ≤ 1) ∧
-        χ i =ᶠ[𝓝 0] 1 ∧ HasCompactSupport (χ i) ∧
-        IsCompact ((centeredExtChartAt 𝓘(ℝ, E) (p i)).source ∩
-          centeredExtChartAt 𝓘(ℝ, E) (p i) ⁻¹' tsupport (χ i)) ∧
-        IsClosed ((centeredExtChartAt 𝓘(ℝ, E) (p i)).source ∩
-          centeredExtChartAt 𝓘(ℝ, E) (p i) ⁻¹' tsupport (χ i)) ∧
-        (centeredExtChartAt 𝓘(ℝ, E) (p i)).source ∩
-          centeredExtChartAt 𝓘(ℝ, E) (p i) ⁻¹' tsupport (χ i) ⊆ V) ∧
-      (s : Set κ).PairwiseDisjoint fun i ↦ (centeredExtChartAt 𝓘(ℝ, E) (p i)).source ∩
-        centeredExtChartAt 𝓘(ℝ, E) (p i) ⁻¹' tsupport (χ i) := by
-  -- Separate the distinct points `p i` by pairwise disjoint neighbourhoods `U i`.
-  obtain ⟨U, hU, hUd⟩ := Set.PairwiseDisjoint.exists_mem_filter (l := fun i ↦ 𝓝 (p i))
-    (fun i hi j hj hij ↦ disjoint_nhds_nhds.2 (hp.ne hi hj hij)) s.finite_toSet
-  -- Take at each `p i` a cut-off whose set `Lᵢ` is compact and lies in `U i ∩ V`.
-  choose! χ hχ using fun i (hi : i ∈ s) ↦
-    exists_contDiff_isCompact_centeredExtChartAt_source_inter_preimage_tsupport_subset
-      𝓘(ℝ, E) (p i) (inter_mem (hU i) (hV i hi))
-  refine ⟨χ, fun i hi ↦ ?_, hUd.mono_on fun i hi ↦ (hχ i hi).2.2.2.2.2.trans inter_subset_left⟩
-  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ := hχ i hi
-  exact ⟨h₁, h₂, h₃, h₄, h₅, h₅.isClosed, h₆.trans inter_subset_right⟩
 
 variable [FiniteDimensional ℂ E] [IsManifold 𝓘(ℂ, E) 2 M] [IsManifold 𝓘(ℝ, E) 1 M]
   [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
