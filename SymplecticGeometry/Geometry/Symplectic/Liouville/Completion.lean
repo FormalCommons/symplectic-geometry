@@ -607,9 +607,9 @@ private theorem isSmoothForm_glue (hW : IsSmoothForm (𝓡∂ (n + 1)) ∞ αW)
         h.toCompletion αE αW) := by
   refine RoughForm.isSmoothForm_glue (by simp) (isOpen_Ioi.prod isOpen_univ)
     h.injOn_completionEnd
-    h.isLocalDiffeomorphOn_completionEnd hE hW fun z hz ↦ ?_
+    h.isLocalDiffeomorphOn_completionEnd hE.contMDiff.contMDiffOn fun z hz ↦ ?_
   obtain ⟨p, hp, rfl⟩ := (h.exists_completionEnd_or_toCompletion z).resolve_left hz
-  refine ⟨p, rfl, h.isLocalDiffeomorphAt_toCompletion hp, ?_⟩
+  refine ⟨p, rfl, h.isLocalDiffeomorphAt_toCompletion hp, hW.contMDiff p, ?_⟩
   filter_upwards [((𝓡∂ (n + 1)).isOpen_interior_of_finiteDimensional _).mem_nhds hp] with r hr
   exact h.mpullback_toCompletion_glue_of_mem_interior hc hr
 
@@ -742,11 +742,10 @@ theorem contMDiff_completionField :
   rw [completionField_def]
   refine VectorField.contMDiff_glue (by simp) (isOpen_Ioi.prod isOpen_univ) h.injOn_completionEnd
     h.isLocalDiffeomorphOn_completionEnd
-    (Manifold.contMDiff_prodVectorField_constVectorField_zero 1) h.isOutwardPointingField.contMDiff
-    fun z hz ↦ ?_
+    (Manifold.contMDiff_prodVectorField_constVectorField_zero 1).contMDiffOn fun z hz ↦ ?_
   obtain ⟨p, hp, rfl⟩ := (h.exists_completionEnd_or_toCompletion z).resolve_left
     fun ⟨q, hq, hqz⟩ ↦ hz ⟨q, hq, hqz⟩
-  exact ⟨p, rfl, h.isLocalDiffeomorphAt_toCompletion hp,
+  exact ⟨p, rfl, h.isLocalDiffeomorphAt_toCompletion hp, h.isOutwardPointingField.contMDiff p,
     Filter.eventually_of_mem (((𝓡∂ (n + 1)).isOpen_interior_of_finiteDimensional _).mem_nhds hp)
       fun r hr ↦ (h.mfderiv_toCompletion_apply_of_mem_interior hr).trans
         (by rw [completionField_def])⟩
