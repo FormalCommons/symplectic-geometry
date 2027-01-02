@@ -75,8 +75,9 @@ section characterizes it and shows that every orientation of the interior arises
 * `ModelWithCorners.restrictInterior_mpullback`: the restriction to the interior (Tau Ceti's
   `ModelWithCorners.restrictInterior`) of the pull-back of a vector field along a map `f` is its
   pull-back along `f ∘ Subtype.val`, since the restriction is the pull-back along the inclusion
-  (Tau Ceti's `ModelWithCorners.mpullback_subtypeVal_interior`) and pull-backs compose
-  (`VectorField.mpullback_comp_apply_of_right`). `Diffeomorph.mpullback_restrictInterior`: for a
+  (Tau Ceti's `ModelWithCorners.mpullback_subtypeVal_interior`) and, for any `f`, pull-backs
+  compose along the inclusion, a local diffeomorphism
+  (`IsLocalDiffeomorphAt.mpullback_comp_apply`). `Diffeomorph.mpullback_restrictInterior`: for a
   diffeomorphism `Φ`, pulling back the restricted field along `Φ.restrictInterior` restricts the
   pull-back along `Φ`.
 * `TauCeti.Manifold.Orientation.eq_interior_iff`: for an orientation `o` of `M`, Tau Ceti's
@@ -311,19 +312,17 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M N : Type*} [TopologicalSpace M]
   [ChartedSpace H M] [TopologicalSpace N]
 
-/-- **Restricting a pull-back to the interior.** If `f : M → N` is differentiable at every
-interior point of `M`, the restriction to Tau Ceti's charted interior `I.interior M` of the
-pull-back of a vector field `V` along `f` is the pull-back of `V` along `f` read on the
-interior, `f ∘ Subtype.val`. -/
+/-- **Restricting a pull-back to the interior.** For every map `f : M → N`, the restriction to
+Tau Ceti's charted interior `I.interior M` of the pull-back of a vector field `V` along `f` is
+the pull-back of `V` along `f` read on the interior, `f ∘ Subtype.val`. -/
 theorem ModelWithCorners.restrictInterior_mpullback {E' H' : Type*} [NormedAddCommGroup E']
     [NormedSpace ℝ E'] [TopologicalSpace H'] {J : ModelWithCorners ℝ E' H'} [ChartedSpace H' N]
-    {f : M → N} (hf : ∀ x : I.interior M, MDifferentiableAt I J f x)
-    (V : Π y : N, TangentSpace J y) :
+    (f : M → N) (V : Π y : N, TangentSpace J y) :
     I.restrictInterior (VectorField.mpullback I J f V) =
       VectorField.mpullback 𝓘(ℝ, E) J (f ∘ Subtype.val) V := by
   funext x
-  rw [← I.mpullback_subtypeVal_interior, VectorField.mpullback_comp_apply_of_right (hf x)
-    ((I.isLocalDiffeomorph_subtypeVal_interior' (n := 1) x).isInvertible_mfderiv one_ne_zero)]
+  rw [← I.mpullback_subtypeVal_interior,
+    (I.isLocalDiffeomorph_subtypeVal_interior' (n := 1) x).mpullback_comp_apply one_ne_zero f V]
 
 /-- **Restricting a pull-back along a diffeomorphism to the interiors.** For a `C^n`
 diffeomorphism `Φ : M → N`, `n ≠ 0`, the pull-back along the restriction `Φ.restrictInterior` of
@@ -333,7 +332,7 @@ theorem Diffeomorph.mpullback_restrictInterior [ChartedSpace H N] {n : ℕ∞ω}
     (Φ : M ≃ₘ^n⟮I, I⟯ N) (hn : n ≠ 0) (V : Π y : N, TangentSpace I y) :
     VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) Φ.restrictInterior (I.restrictInterior V) =
       I.restrictInterior (VectorField.mpullback I I Φ V) := by
-  rw [I.restrictInterior_mpullback fun x ↦ Φ.mdifferentiable hn x,
+  rw [I.restrictInterior_mpullback,
     ← I.mpullback_subtypeVal_interior, ← Φ.subtypeVal_comp_restrictInterior,
     VectorField.mpullback_comp_of_left
       (Φ.restrictInterior.mdifferentiable hn)

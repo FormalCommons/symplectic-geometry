@@ -773,7 +773,7 @@ theorem isWeinsteinDomain_scalarRegularSublevel_of_subset {n : ℕ} (hn : finran
     have hY : (𝓡∂ (n + 1)).restrictInterior (VectorField.mpullback (𝓡∂ (n + 1)) 𝓘(ℝ, E)
         Subtype.val X) =
         VectorField.mpullback 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1))) 𝓘(ℝ, E) Ψ fun y : U ↦ X y := by
-      rw [ModelWithCorners.restrictInterior_mpullback fun x ↦ (hι x).mdifferentiableAt (by simp),
+      rw [ModelWithCorners.restrictInterior_mpullback,
         show Subtype.val ∘ Subtype.val = Subtype.val ∘ Ψ from rfl,
         VectorField.mpullback_comp_of_left (hΨ.mdifferentiable (by simp))
           fun y ↦ isInvertible_mfderiv_subtype_val y]
