@@ -446,13 +446,11 @@ theorem singularChains_map_simplicialGenerator_f_simplexChain_identitySimplex
         (simplexChain (identitySimplex n) r) = simplexChain σ r := by
   rw [singularChains_map_f_simplexChain, toSSet_map_simplicialGenerator_identitySimplex]
 
-variable (R : Type u) [CommRing R]
-
 variable (n) in
 /-- **The boundary of the identity simplex** of the standard `(n + 1)`-simplex is the
 alternating sum over the vertices `i` of the pushforwards along `dⁱ = PLCell.simplexFacetIncl i`
 of the identity simplex of the standard `n`-simplex. -/
-theorem singularChains_d_identitySimplex :
+theorem singularChains_d_identitySimplex (R : Type u) [Ring R] :
     (((singularChains R).obj (TopCat.of (PLCell.simplex.{u} (n + 1)))).d (n + 1) n).hom
         (simplexChain (identitySimplex (n + 1)) 1) =
       ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
@@ -461,6 +459,8 @@ theorem singularChains_d_identitySimplex :
   rw [singularChains_d_simplexChain]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [singularChains_map_f_simplexChain, δ_identitySimplex]
+
+variable (R : Type u) [CommRing R]
 
 /-- The generator of the singular simplex of a generator `g` of the chains of the standard
 simplicial MF-set is `g`. -/

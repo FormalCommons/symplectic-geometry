@@ -6,9 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Core
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Weighted.Realization
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FirstJet
 import TauCeti.Analysis.Normed.Operator.FiniteDimensional
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.RestrictScalars
@@ -28,10 +27,11 @@ This file defines, at the gluing parameter `0`, the change of frame
 `GluingParam.nodeFrameChange` from the first reading to the last one: at the point of centred
 coordinate `w` of `e` (`StableCurve.TreeCurve.centeredPoint`), it is the inverse of the
 trivialization of the chart `i` there, followed by `pullbackFiberEquivModel (f a)` there, followed
-by the inverse of `Ψ` at the image of the point in the glued domain under
-`TrajectoryDomain.glueIncl`, as `GluingParam.neckSide` maps that point. Where the point lies in the
-domain of the chart, the value of `sobolevEvalL` read in `Ψ` is the change of frame applied to the
-reading of the section in the chart, at the chart point
+by the inverse of `Ψ` at the point `GluingParam.centeredIncl` of the glued domain over `w`, the
+image of that point under `TrajectoryDomain.glueIncl` (`GluingParam.glueIncl_centeredPoint`), which
+is also how `GluingParam.neckSide` and `Gluing/CylinderNodeForm.lean` write it. Where the point
+lies in the domain of the chart, the value of `sobolevEvalL` read in `Ψ` is the change of frame
+applied to the reading of the section in the chart, at the chart point
 (`GluingParam.symm_sobolevEvalL_centeredPoint`). When the flag point of `e` is `∞`, the chart
 `i` is one whose domain contains the points near `∞`; nothing here depends on that.
 
@@ -147,13 +147,12 @@ variable (hr : ∃ r, (0 : x.GluingParam).deformDomain.NeckDiscs
 /-- **The change of frame at a sphere side of a node**, at the gluing parameter `0`. Let `e` be a
 branch whose source `a` is a sphere (`he`), `i` a chart of the bundle atlas `𝒜 a`, and `Ψ` a frame
 of the glued domain. At the point `p` of centred coordinate `w` of `e`
-(`StableCurve.TreeCurve.centeredPoint`), with image `z` in the glued domain under
-`TrajectoryDomain.glueIncl`, it is the map `G → F` that sends a vector of the chart `i` to the
+(`StableCurve.TreeCurve.centeredPoint`), with image `z` in the glued domain
+(`GluingParam.centeredIncl`), it is the map `G → F` that sends a vector of the chart `i` to the
 vector of the fibre at `p` that the inverse of the trivialization `(𝒜 a).triv i` gives, read in `E`
 by `pullbackFiberEquivModel (f a)`, and then in `F` by the inverse of `Ψ z`. -/
 def nodeFrameChange (w : ℂ) : G →L[ℝ] F :=
-  ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-      ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+  ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
     ((σ.J ((x.flowLine (x.domain.attachedIndex (flagPoint
       (0 : x.GluingParam).deformDomain.data e).1)).curve (OnePoint.cylinderCoord
         (x.domain.attachmentPoint (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).1)
@@ -163,8 +162,7 @@ def nodeFrameChange (w : ℂ) : G →L[ℝ] F :=
 
 theorem nodeFrameChange_def (w : ℂ) :
     nodeFrameChange 𝒜 hr Ψ e he i w =
-      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
         ((σ.J ((x.flowLine (x.domain.attachedIndex (flagPoint
           (0 : x.GluingParam).deformDomain.data e).1)).curve (OnePoint.cylinderCoord
             (x.domain.attachmentPoint (flagPoint (0 : x.GluingParam).deformDomain.data e).1)).1)
@@ -176,7 +174,7 @@ theorem nodeFrameChange_def (w : ℂ) :
 /-- **The change of frame at a sphere side of a node is as smooth as the frame of the node, read
 in a trivialization of `TM`.** Let `τ = trivializationAt E (TangentSpace I) y₀` be the
 trivialization of `TM` at a point `y₀ : M`, and write `p_w` for the point of centred coordinate
-`w` of `e` and `z_w` for its image in the glued domain under `TrajectoryDomain.glueIncl`. Let `U`
+`w` of `e` and `z_w` for its image in the glued domain (`GluingParam.centeredIncl`). Let `U`
 be a set of coordinates `w` at which `f a p_w` lies in the base set of `τ`. If the map sending `w`
 to the inverse of `Ψ z_w` composed with the inverse of `τ` at `f a p_w` is `C^n` on `U`, then the
 change of frame `nodeFrameChange` is `C^n` on the points `w` of `U` at which `p_w` lies in the
@@ -185,8 +183,7 @@ theorem contDiffOn_nodeFrameChange {n : ℕ∞} (y₀ : M) {U : Set ℂ}
     (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
       (trivializationAt E (TangentSpace I) y₀).baseSet)
     (hΨ : ContDiffOn ℝ n (fun w ↦
-      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
         (trivializationAt E (TangentSpace I) y₀).symmL ℝ
           (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U) :
     ContDiffOn ℝ n (nodeFrameChange 𝒜 hr Ψ e he i)
@@ -206,9 +203,9 @@ theorem contDiffOn_nodeFrameChange {n : ℕ∞} (y₀ : M) {U : Set ℂ}
   -- At such a point, the inverse of `τ` cancels `τ`.
   ext v
   rw [nodeFrameChange_def]
-  -- `ContinuousLinearMap.comp_apply` does not rewrite the right side: there `glueIncl` takes the
-  -- node parameter of `x.domain` where that of the moved domain is expected, the same only up to
-  -- unfolding. The two sides agree once the compositions are applied.
+  -- The trivialization lemma does not rewrite after `ContinuousLinearMap.comp_apply`: there the
+  -- branch `e` of `x.domain` stands where a branch of the moved domain is expected, the same only
+  -- up to unfolding. The two sides agree once the compositions are applied.
   exact congrArg _ (Bundle.Trivialization.symmL_continuousLinearMapAt _ (hfU w hw.1) _).symm
 
 /-- **The change of frame at a sphere side of a node is smooth near a closed disc.** Suppose that
@@ -225,8 +222,7 @@ theorem exists_isOpen_closedBall_subset_contDiffOn_nodeFrameChange {n : ℕ∞} 
     (hfU : ∀ w ∈ U, f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈
       (trivializationAt E (TangentSpace I) y₀).baseSet)
     (hΨ : ContDiffOn ℝ n (fun w ↦
-      ((Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-          ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm : E →L[ℝ] F) ∘L
+      ((Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm : E →L[ℝ] F) ∘L
         (trivializationAt E (TangentSpace I) y₀).symmL ℝ
           (f ⟨_, he⟩ ((0 : x.GluingParam).deformDomain.centeredPoint e w).2)) U) :
     ∃ V, IsOpen V ∧ Metric.closedBall 0 ρ₀ ⊆ V ∧
@@ -341,8 +337,7 @@ the continuous representative of the sphere component `u.2.1 a` in the chart `i`
 point of `p`. -/
 theorem symm_sobolevEvalL_centeredPoint (u : SobolevProduct F 𝒜 r) {w : ℂ}
     (hw : ((0 : x.GluingParam).deformDomain.centeredPoint e w).2 ∈ (𝒜 ⟨_, he⟩).dom i) :
-    (Ψ (TrajectoryDomain.glueIncl hr (0 : x.GluingParam).glueBreakParam_nonneg
-        ((0 : x.GluingParam).deformDomain.centeredPoint e w))).symm
+    (Ψ ((0 : x.GluingParam).centeredIncl hr e w)).symm
         (sobolevEvalL Φ 𝒜 κ r ((0 : x.GluingParam).deformDomain.centeredPoint e w) u) =
       nodeFrameChange 𝒜 hr Ψ e he i w ((𝒜 ⟨_, he⟩).coord i
         (SobolevSection.toSection (u.2.1 ⟨_, he⟩))
