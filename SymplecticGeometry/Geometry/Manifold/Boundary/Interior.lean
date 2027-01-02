@@ -60,6 +60,10 @@ section characterizes it and shows that every orientation of the interior arises
 * `Diffeomorph.restrictInterior`, `Diffeomorph.mfderiv_restrictInterior`: a diffeomorphism of
   manifolds with the same model restricts, by Tau Ceti's `Homeomorph.restrictInterior`, to a
   diffeomorphism of the charted interiors, with the same differential;
+  `Diffeomorph.toHomeomorph_restrictInterior`, `Diffeomorph.restrictInterior_symm`,
+  `Diffeomorph.coe_restrictInterior_symm_apply`, `Diffeomorph.restrictInterior_refl` and
+  `Diffeomorph.restrictInterior_trans` relate it to the underlying homeomorphism, the inverse,
+  the identity and composition;
   `Homeomorph.subtypeVal_comp_restrictInterior` and `Diffeomorph.subtypeVal_comp_restrictInterior`
   say that the restriction commutes with the inclusions.
 * `TauCeti.Manifold.Orientation.eq_interior_iff`: for an orientation `o` of `M`, Tau Ceti's
@@ -234,6 +238,42 @@ def restrictInterior (Φ : M ≃ₘ^n⟮I, I⟯ N) :
 theorem coe_restrictInterior_apply (Φ : M ≃ₘ^n⟮I, I⟯ N) (x : I.interior M) :
     (Φ.restrictInterior x : N) = Φ x :=
   Φ.toHomeomorph.coe_restrictInterior_apply I x
+
+/-- The homeomorphism underlying the restriction of a diffeomorphism to the interiors is the
+restriction of its homeomorphism. -/
+theorem toHomeomorph_restrictInterior (Φ : M ≃ₘ^n⟮I, I⟯ N) :
+    Φ.restrictInterior.toHomeomorph = Φ.toHomeomorph.restrictInterior I :=
+  (rfl)
+
+/-- The restriction of the inverse to the interiors is the inverse of the restriction. -/
+@[simp]
+theorem restrictInterior_symm (Φ : M ≃ₘ^n⟮I, I⟯ N) :
+    Φ.symm.restrictInterior = Φ.restrictInterior.symm := by
+  ext x
+  obtain ⟨y, rfl⟩ : ∃ y, Φ.restrictInterior y = x := ⟨_, Φ.restrictInterior.apply_symm_apply x⟩
+  simp
+
+/-- The inverse of the restriction of a diffeomorphism to the interiors has the values of the
+inverse diffeomorphism. -/
+@[simp]
+theorem coe_restrictInterior_symm_apply (Φ : M ≃ₘ^n⟮I, I⟯ N) (x : I.interior N) :
+    (Φ.restrictInterior.symm x : M) = Φ.symm x := by
+  rw [← restrictInterior_symm, coe_restrictInterior_apply]
+
+/-- The restriction of the identity to the interior is the identity. -/
+@[simp]
+theorem restrictInterior_refl :
+    (Diffeomorph.refl I M n).restrictInterior = Diffeomorph.refl 𝓘(𝕜, E) _ n := by
+  ext x
+  simp
+
+/-- The restriction of a composite to the interiors is the composite of the restrictions. -/
+@[simp]
+theorem restrictInterior_trans {P : Type*} [TopologicalSpace P] [ChartedSpace H P]
+    (Φ : M ≃ₘ^n⟮I, I⟯ N) (Ψ : N ≃ₘ^n⟮I, I⟯ P) :
+    (Φ.trans Ψ).restrictInterior = Φ.restrictInterior.trans Ψ.restrictInterior := by
+  ext x
+  simp
 
 /-- The restriction of a diffeomorphism to the interiors commutes with the inclusions. -/
 theorem subtypeVal_comp_restrictInterior (Φ : M ≃ₘ^n⟮I, I⟯ N) :
