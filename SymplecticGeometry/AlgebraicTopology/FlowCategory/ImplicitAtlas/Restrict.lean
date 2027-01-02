@@ -44,8 +44,8 @@ all indices, and a restriction of a restriction, with `𝒜` and with a single r
   isomorphisms are the identity.
   Both isomorphisms are compatible with the face compatibilities
   (`isoFace_restrictUnivStratIso`, `isoFace_restrictRestrictStratIso`).
-  The first is also compatible with the product compatibilities
-  (`isoProd_restrictUnivStratIso`).
+  Both are also compatible with the product compatibilities
+  (`isoProd_restrictUnivStratIso`, `isoProd_restrictRestrictStratIso`).
 
 ## Implementation notes
 

@@ -47,6 +47,12 @@ product `σ₁.prod σ₂` stratifies the product atlas `𝒜₁.prod 𝒜₂` b
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabelSymm_square`, and its
   proof follows that one, comparing the isotropy groups, obstruction spaces and thickenings
   index by index.
+* `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.prod_relabelRelabelSymm_square`:
+  the same for two successive relabellings, as a double restriction builds its product
+  isomorphisms, compared with a single relabelling through `relabelRelabelRelabelSymmIso` on
+  both factors and on the target. It is the product analogue of
+  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabelRelabelSymm_square`, and
+  its proof combines the steps of that one and of `Iso.prod_relabelSymm_square`.
 
 ## References
 
@@ -514,6 +520,8 @@ theorem Iso.prod_relabelRelabelSymm_square
         (((τ.relabel f h).relabelCongrIso _ hsq₂.symm _).trans
           ((τ.relabel f h).relabelRelabelIso g i'' hg hg').symm))).trans
       ((((τ.relabel f h).relabel g hg).relabelRelabelCongrIso hg' hΨ' hs hI
+          -- Stated through `by`, so that the proof has the expected type itself, and not one
+          -- equal to it only after unfolding `Equiv.sumCongr`; `simp` rewrites through it then.
           (by
             exact Function.Embedding.equiv_symm_trans_eq_trans_equiv_symm
               (e := Equiv.sumCongr e₁ e₂) (Function.Embedding.trans_equiv_eq_equiv_trans hsq hsq₂
@@ -530,6 +538,9 @@ theorem Iso.prod_relabelRelabelSymm_square
     simpa using DFunLike.congr_fun hr₁ (e₁.symm a)
   have hr₂' (b : A₂''') : f₂ (g₂ (e₂.symm b)) = F₂ b := by
     simpa using DFunLike.congr_fun hr₂ (e₂.symm b)
+  -- Reassociated, the isomorphisms induced by `Φ` along `f₁`, `f₂`, `f` and along `F₁`, `F₂`, `F`
+  -- contain `(Φ.relabel _ _).trans (τ.relabelRelabelCongrIso …)`, whose components at an index are
+  -- `≍` to those of `Φ` at its image (`G`, `O`, `H` and `G'`, `O'`, `H'`); they are generalized.
   simp only [Iso.trans_assoc, ← relabelRelabelCongrIso_def]
   ext1
   · have G := Φ.relabel_trans_relabelRelabelCongrIso_groupEquiv_heq hsq h hc hc' h'
@@ -544,6 +555,8 @@ theorem Iso.prod_relabelRelabelSymm_square
     generalize (Φ.relabel _ hFc).trans (τ.relabelRelabelCongrIso hi hFc' hF hF' hsq₃.symm) = Ψ'
       at G' O' H' ⊢
     ext α x
+    -- Isotropy groups: both sides are `Φ` at indices that agree by `hr₁` and `hr₂`, applied to
+    -- elements that agree up to casts and the components of `relabelProdIso`.
     · rcases α with a | b <;>
       · simp only [Iso.trans_toIso, ImplicitAtlas.Core.Iso.trans_groupEquiv, MulEquiv.trans_apply,
           Iso.transport_toIso_groupEquiv, Iso.symm_toIso, ImplicitAtlas.Core.Iso.symm_groupEquiv,
