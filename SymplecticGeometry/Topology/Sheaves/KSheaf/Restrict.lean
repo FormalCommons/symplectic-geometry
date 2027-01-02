@@ -11,7 +11,6 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Equivalence
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
-public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import TauCeti.Topology.Sets.Opens
 public import TauCeti.Topology.Sets.Opens.SubtypeVal
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
