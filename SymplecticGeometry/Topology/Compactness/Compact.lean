@@ -85,15 +85,15 @@ theorem IsCompact.exists_isOpen_forall_of_forall_exists_isOpen {α ι : Type*} [
   obtain ⟨y, hy, hx⟩ := mem_iUnion₂.1 hx
   exact HW y hy i (fun z hz ↦ hi z (mem_biUnion hy hz)) x hx
 
-open Classical in
 /-- **Counting the points of a finite set along a compact set.** Let `U x` be a neighbourhood of
 each point `x` of a compact set `K`. There is `N : ℕ` such that every finite subset `S` of `K`
 with at most `B` points in each `U x`, `x ∈ K`, has at most `N * B` points. -/
 theorem IsCompact.exists_forall_card_le_mul {R : Type*} [Semiring R] [PartialOrder R]
     [IsOrderedRing R] {K : Set X} (hK : IsCompact K) {U : X → Set X}
-    (hU : ∀ x ∈ K, U x ∈ 𝓝 x) :
+    [∀ x, DecidablePred (· ∈ U x)] (hU : ∀ x ∈ K, U x ∈ 𝓝 x) :
     ∃ N : ℕ, ∀ (S : Finset X) (B : R), (S : Set X) ⊆ K →
       (∀ x ∈ K, ((S.filter (· ∈ U x)).card : R) ≤ B) → (S.card : R) ≤ N * B := by
+  classical
   obtain ⟨t, htK, hKt⟩ := hK.elim_nhds_subcover U hU
   refine ⟨t.card, fun S B hSK hB ↦ ?_⟩
   have hS : S ⊆ t.biUnion fun x ↦ S.filter (· ∈ U x) := fun y hy ↦ by
