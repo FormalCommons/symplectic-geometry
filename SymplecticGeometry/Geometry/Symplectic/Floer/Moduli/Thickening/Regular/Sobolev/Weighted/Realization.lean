@@ -268,19 +268,19 @@ omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 /-- The element of `SobolevFormProduct F 𝒜 r` with the components `f` on the cylinders and `θ`
 on the spheres. -/
 @[expose] def mk (f : ∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure)
-    (θ : SphereFormProduct 𝒜 r) : SobolevFormProduct F 𝒜 r :=
+    (θ : ∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) : SobolevFormProduct F 𝒜 r :=
   (f, θ)
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 @[simp]
 theorem fst_mk (f : ∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure)
-    (θ : SphereFormProduct 𝒜 r) : (mk 𝒜 f θ).1 = f :=
+    (θ : ∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) : (mk 𝒜 f θ).1 = f :=
   rfl
 
 omit [CompleteSpace F] [InnerProductSpace ℂ F] [Fact (2 < r)] in
 @[simp]
 theorem snd_mk (f : ∀ _ : Fin (x.domain.length + 1), Lp F r stripMeasure)
-    (θ : SphereFormProduct 𝒜 r) : (mk 𝒜 f θ).2 = θ :=
+    (θ : ∀ a, zeroOneSobolevSections (𝒜 a) volume r 0) : (mk 𝒜 f θ).2 = θ :=
   rfl
 
 variable {𝒜}
