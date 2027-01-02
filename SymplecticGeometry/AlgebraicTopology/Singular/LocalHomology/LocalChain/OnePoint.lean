@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalC
 public import SymplecticGeometry.Topology.Compactification.OnePoint.Compacts
 public import SymplecticGeometry.Topology.Category.TopCat.RestrictMapsTo
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Pullback
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Duality
 
 /-!

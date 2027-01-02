@@ -110,6 +110,12 @@ normal slice chart, with the manifold boundary of the slice in place of that ran
   `preimage_deformationBoundaryHomeomorph_deformationSupport`.
 * `deformationArrowSliceBoundaryPairHomotopy`: hence a homotopy of maps of pairs between the two
   ends, as `deformationArrowSlicePairHomotopy` is for `𝒜`.
+* `deformationArrowSliceHomotopy_mem_deformationBoundary_of_mem` and
+  `deformationArrowSliceChart_mem_deformationSliceBoundary_of_mem`: read back in `𝒜`, the homotopy
+  sends the points of `N_e` over the boundary slice `deformationSliceBoundary` of `(I, J)` into
+  `∂ₓD_(I',J',B)` at every time, and `deformationArrowSliceChart` sends them into the boundary
+  slice of `(I', J')`, since each such point is `(f, ι x')` for a point `(f, x')` of the part of
+  `N_e` over the boundary (`exists_deformationArrowSliceBoundaryDomainInclusion_eq`).
 
 The homotopy is not equivariant. It serves to compare the local homology of the slices of
 `(I, J)` and of `(I', J')` along the comparison map, before invariants are taken.
@@ -811,6 +817,46 @@ theorem mem_deformationSupport_deformationArrowSliceBoundaryHomotopy_iff {K : Se
     mem_deformationSupport_deformationArrowSliceHomotopy_iff hfst,
     coe_deformationArrowSliceBoundaryDomainInclusion_apply,
     regLocusSliceBoundaryAtlasInclusion_mem_regLocusSliceSupport_iff]
+
+omit hfst in
+/-- A point of `N_e` over the boundary slice `deformationSliceBoundary` of `(I, J)` is the image
+under `deformationArrowSliceBoundaryDomainInclusion` of a point of the part of `N_e` over the
+boundary. -/
+theorem exists_deformationArrowSliceBoundaryDomainInclusion_eq
+    {p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC}
+    (hp : p.val ∈ 𝒜.deformationSliceBoundary (hII'.trans (hI'J'.trans hJ'J)) hJB) :
+    ∃ q, 𝒜.deformationArrowSliceBoundaryDomainInclusion hII' hI'J' hJ'J hJB e hC q = p := by
+  rw [← 𝒜.univ_prod_range_regLocusSliceBoundaryAtlasInclusion _ hJB] at hp
+  obtain ⟨x', hx'⟩ := hp.2
+  have hq : (p.val.1, x') ∈ 𝒜.deformationArrowSliceBoundaryDomain hII' hI'J' hJ'J hJB e hC := by
+    rw [mem_deformationArrowSliceBoundaryDomain, hx']
+    exact p.property
+  refine ⟨⟨_, hq⟩, Subtype.ext ?_⟩
+  rw [coe_deformationArrowSliceBoundaryDomainInclusion_apply, hx']
+
+include hbd in
+/-- **The homotopy keeps the boundary.** At every time `λ`, the homotopy of slices along an arrow
+sends a point of `N_e` over the boundary slice `deformationSliceBoundary` of `(I, J)` into the
+physical boundary `∂ₓD_(I',J',B)`. -/
+theorem deformationArrowSliceHomotopy_mem_deformationBoundary_of_mem
+    (τ : unitInterval) {p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC}
+    (hp : p.val ∈ 𝒜.deformationSliceBoundary (hII'.trans (hI'J'.trans hJ'J)) hJB) :
+    𝒜.deformationArrowSliceHomotopy hII' hI'J' hJ'J hJB e hC hfst (τ, p) ∈
+      𝒜.deformationBoundary I' (hJ'J.trans hJB) := by
+  obtain ⟨q, rfl⟩ := exists_deformationArrowSliceBoundaryDomainInclusion_eq hp
+  exact deformationArrowSliceHomotopy_mem_deformationBoundary hfst hbd (τ, q)
+
+omit hfst in
+include hbd in
+/-- **The chart keeps the boundary.** `deformationArrowSliceChart` sends a point of `N_e` over the
+boundary slice `deformationSliceBoundary` of `(I, J)` into the boundary slice of `(I', J')`. -/
+theorem deformationArrowSliceChart_mem_deformationSliceBoundary_of_mem
+    {p : 𝒜.deformationArrowSliceDomain hII' hI'J' hJ'J hJB e hC}
+    (hp : p.val ∈ 𝒜.deformationSliceBoundary (hII'.trans (hI'J'.trans hJ'J)) hJB) :
+    𝒜.deformationArrowSliceChart hII' hI'J' hJ'J hJB e hC p ∈
+      𝒜.deformationSliceBoundary hI'J' (hJ'J.trans hJB) := by
+  obtain ⟨q, rfl⟩ := exists_deformationArrowSliceBoundaryDomainInclusion_eq hp
+  exact deformationArrowSliceChart_mem_deformationSliceBoundary hbd q
 
 variable (𝒜 hII' hI'J' hJ'J hJB e hC) (K : Set X) in
 /-- **The homotopy on the boundary as a homotopy of pairs.** For `K ⊆ X`, the homotopy of slices

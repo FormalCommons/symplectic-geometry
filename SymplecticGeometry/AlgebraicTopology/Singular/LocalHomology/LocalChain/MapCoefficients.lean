@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.FlatCoefficients
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.MapCoefficients
 public import SymplecticGeometry.Algebra.Homology.Embedding.MapExtendHomology
