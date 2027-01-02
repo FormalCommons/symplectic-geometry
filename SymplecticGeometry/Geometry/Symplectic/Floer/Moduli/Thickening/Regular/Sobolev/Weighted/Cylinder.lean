@@ -234,7 +234,7 @@ theorem coeFn_weightedOperatorL {κ : ℝ → ℝ} {C : ℝ}
 
 /-- **The term of finite rank read in a frame is smooth** in the point of the cylinder, as a map
 into the continuous linear maps to `F`: on each direction `Q` it is the reading in the frame
-(`CylinderFrame.contDiff_toEquiv_symm_apply`) of the vector field
+(`CylinderFrame.contDiff_inverse_apply`) of the vector field
 `z ↦ x.cylinderFiniteTerm w i z Q` along the cylinder, which is smooth into the tangent bundle
 (`contMDiff_cylinderFiniteTerm_tangentBundle`), and its domain is finite-dimensional. Both `Φ z`
 and the value of the term are read in the chart at `x.u (cylinderPoint i z)`, so the composite
@@ -242,12 +242,7 @@ does not depend on the charts of `M`. -/
 theorem contDiff_inverse_comp_cylinderFiniteTerm :
     ContDiff ℝ (⊤ : ℕ∞) fun z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z := by
   refine contDiff_clm_apply_iff.2 fun Q ↦ ?_
-  -- `simp only [inverse_apply]` fails here: the fibre of the value is `TangentSpace I _`, not `E`.
-  have h : (fun z ↦ ((Φ z).inverse ∘L x.cylinderFiniteTerm w i z) Q) =
-      fun z ↦ (Φ.toEquiv z).symm (x.cylinderFiniteTerm w i z Q) :=
-    funext fun z ↦ Φ.inverse_apply z _
-  exact h ▸ Φ.contDiff_toEquiv_symm_apply le_rfl
-    (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q)
+  exact Φ.contDiff_inverse_apply le_rfl (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q)
 
 /-- For a continuous weight `κ`, the weighted term of finite rank as an operator-valued section,
 `z ↦ e^{κ(s)} (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, lies in every `Lʳ` of the strip: it is
