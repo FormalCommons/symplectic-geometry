@@ -39,8 +39,8 @@ The chains satisfy the boundary relation of singular simplices
 commutes with the differentials (`SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear`
 for the map of degree one, with no sign), the differential of the generator is the sum, with the
 signs `(-1) ^ i`, of the images of the generators of the faces `f ∘ dⁱ` under the face inclusions
-`dⁱ` (`SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`, with the faces read through
-`SymplecticGeometry.MFSet.cast_face_val_simplexFacet_singular`), and each map is natural in the
+`dⁱ` (`SymplecticGeometry.MFSet.chains_d_chainsLof_singular`, with the faces read through
+`SymplecticGeometry.MFSet.Family.singularFacet_cellMapFamily`), and each map is natural in the
 space (`SymplecticGeometry.MFSet.chainsMap_comp_chainsMap_cellMapFamilyHomCircleShearBase` for
 the first projection), so that the term of each face is read through
 `SymplecticGeometry.CircleMFSet.singularChains_map_projectedFundamentalChain`. The proof adapts
@@ -65,7 +65,7 @@ fundamental chains of the faces `f ∘ dⁱ` along the face maps of total cells
 (`SymplecticGeometry.CircleMFSet.singularChains_d_totalFundamentalChain`). The generator is the
 image of a generator over the bases under the map of degree one, which commutes with the
 differentials with no sign; the boundary of the generator over the bases is that of a singular
-simplex (`SymplecticGeometry.MFSet.chains_d_chainsLof_singular_cast`), and each face is read
+simplex (`SymplecticGeometry.MFSet.chains_d_chainsLof_singular`), and each face is read
 through the pushforward lemma above.
 
 ## Main definitions
@@ -314,10 +314,13 @@ theorem singularChains_d_projectedFundamentalChain {n : ℕ}
   -- over the base of `(simplicial hE).toMFSet`.
   erw [HomologicalComplex.Hom.comm]
   rw [ModuleCat.hom_comp, LinearMap.comp_apply]
-  rw [MFSet.chains_d_chainsLof_singular_cast, map_sum, map_sum, map_sum]
+  rw [MFSet.chains_d_chainsLof_singular, map_sum, map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower,
-    MFSet.cast_face_val_simplexFacet_singular, singularChains_map_projectedFundamentalChain]
+  rw [LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower]
+  -- The family is that of the maps from the cells of `(simplicial hE).base`, which is
+  -- `MFSet.singular _` only by definition (`simplicial_base`), so `rw` does not match it.
+  erw [MFSet.Family.singularFacet_cellMapFamily]
+  rw [singularChains_map_projectedFundamentalChain]
   -- The two generators differ only in their maps, `(ContinuousMap.id _).comp dⁱ` and `dⁱ`, which
   -- are equal by definition; `rw [ContinuousMap.id_comp]` does not match the first, since its
   -- identity is that of the cell `(simplicial hE).base.cell _`, which is `PLCell.simplex (n + 1)`
@@ -363,7 +366,7 @@ theorem singularChains_d_totalFundamentalChain {n : ℕ}
     ModuleCat.hom_comp, LinearMap.comp_apply,
     ← LinearMap.comp_apply (((MFSet.Family.chains _ R).d (n + 1 + 1) (n + 1)).hom),
     MFSet.Family.chains_d_comp_chainsCircleShear, LinearMap.comp_apply]
-  rw [MFSet.chains_d_chainsLof_singular_cast, map_sum, map_sum]
+  rw [MFSet.chains_d_chainsLof_singular, map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [LinearMap.map_smul_of_tower, LinearMap.map_smul_of_tower,
     singularChains_map_totalFundamentalChain, MFSet.Family.chainsCircleShear_chainsLof,
@@ -372,6 +375,7 @@ theorem singularChains_d_totalFundamentalChain {n : ℕ}
   -- the total cells of the two readings of the index of the face.
   congr 4
   refine MFSet.Family.Generator.ext rfl ((cast_eq _ _).trans ?_)
+  rw [MFSet.Family.singularFacet_def]
   refine (MFSet.cast_continuousMap_eq_iff (Y := (simplicial hE).toMFSet)
     (X := (simplicial hE).toMFSet.cell ⟨⟨n + 1⟩, f⟩) (MFSet.singular_faceIdx_simplexFacet f i)
     _ _).mpr
