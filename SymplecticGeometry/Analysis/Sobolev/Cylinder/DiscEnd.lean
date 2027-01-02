@@ -85,6 +85,7 @@ each other in the same way.
   point of the image of the end, in place of `fderiv ℝ u`, the first bound assuming the Hardy
   bound on the end.
 * `SymplecticGeometry.ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn`,
+  `SymplecticGeometry.ae_differentiableAt_comp_neckExp_of_hasWeakFDerivOn`,
   `SymplecticGeometry.eLpNorm_exp_mul_smul_comp_neckExp_sub_le_of_hasWeakFDerivOn`,
   `SymplecticGeometry.anchoredEndENorm_comp_neckExp_le_of_hasWeakFDerivOn`,
   `SymplecticGeometry.eLpNorm_add_eLpNorm_le_anchoredEndENorm_of_hasWeakFDerivOn`: for
@@ -796,6 +797,16 @@ theorem ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn (hρ₀ : 0 < ρ₀) (hp2 : 2 
   rw [Measure.restrict_closedBall_eq_restrict_ball]
   exact hD.ae_hasFDerivAt (p := p) (by rw [Complex.finrank_real_complex]; exact_mod_cast hp2)
     hDp hu
+
+/-- Under the hypotheses of `SymplecticGeometry.ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn`, the
+map `u ∘ neckExp ρ₀` read on the end is differentiable at almost every point of the end. -/
+theorem ae_differentiableAt_comp_neckExp_of_hasWeakFDerivOn (hρ₀ : 0 < ρ₀) (hp2 : 2 < p)
+    {D : ℂ → ℂ →L[ℝ] F} (hu : ContinuousOn u (ball 0 ρ₀))
+    (hD : TauCeti.HasWeakFDerivOn volume ⟨ball 0 ρ₀, isOpen_ball⟩ u D)
+    (hDp : TauCeti.MemLpLoc p (ball 0 ρ₀) D volume) :
+    ∀ᵐ q ∂cylinderEndMeasure, DifferentiableAt ℝ (u ∘ Complex.neckExp ρ₀) q := by
+  filter_upwards [ae_hasFDerivAt_neckExp_of_hasWeakFDerivOn hρ₀ hp2 hu hD hDp] with q hq
+  exact (hq.comp q (Complex.hasFDerivAt_neckExp ρ₀ q)).differentiableAt
 
 /-- **Hardy bound on the end for Sobolev maps on a disc.** Let `2 < r < ∞`, `δ = 1 - 2 / r`,
 `ρ₀ > 0`, and `u` be continuous on the closed disc of radius `ρ₀` about `0`, with a weak derivative
