@@ -534,10 +534,9 @@ protected theorem glue_collaredHalves {α β : unitInterval → SmoothForm I M F
     (hα : IsSmoothFamily (𝓡∂ 1) α) (hβ : IsSmoothFamily (𝓡∂ 1) β) (hαβ : α 1 = β 0) :
     IsSmoothFamily (𝓡∂ 1) (collaredConcat α β) := by
   rw [isSmoothFamily_iff_contMDiff, sliceSection_def] at hα hβ ⊢
-  refine (hα.glue_collaredHalves_left hβ (fun x ↦ by rw [hαβ]) le_rfl).congr fun p ↦ ?_
-  exact apply_collaredConcat (fun γ : SmoothForm I M F k ↦ TotalSpace.mk'
-    (E := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) _ p.2 (γ.val p.2))
-    α β p.1
+  exact hα.glue_collaredConcat (g := fun (γ : SmoothForm I M F k) (x : M) ↦ TotalSpace.mk'
+    (E := fun y : M ↦ TangentSpace I y [⋀^Fin k]→L[ℝ] Trivial M F y) _ x (γ.val x))
+    hβ hαβ le_rfl
 
 section Maps
 

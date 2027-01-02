@@ -40,9 +40,9 @@ The first of these is the hypothesis on `β` of
 
 * `TauCeti.TopTriple.exists_singularHomologyMap_ofSubsetInnerPairMap_eq_and_eq`: the class `β`,
   in general.
-* `TauCeti.TopTriple.isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion`: the map
-  `H_n(bF, B') ⟶ H_n(P, Q)` of the pairs of subsets of `F` and `bF` is an isomorphism when the
-  map of the corresponding pairs of subsets of `X` is one.
+* `TauCeti.TopTriple.isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion_iff`: the map
+  `H_n(bF, B') ⟶ H_n(P, Q)` of the pairs of subsets of `F` and `bF` is an isomorphism exactly
+  when the map of the corresponding pairs of subsets of `X` is one.
 * `TauCeti.TopTriple.exists_singularHomologyMap_ofSubsetInnerPairMap_eq_singularHomologyδOfSubset`:
   the class `β` near a corner point.
 
@@ -108,20 +108,20 @@ variable {𝒜 : Type*} [Category 𝒜] [HasCoproducts.{u} 𝒜] [Abelian 𝒜] 
   {X : Type u} [TopologicalSpace X] {F bF K : Set X} {P Q : Set F} {B' : Set bF}
 
 /-- Let `bF ⊆ F` and `K` be subsets of `X`, and let `Q ⊆ P ⊆ F` and `B' ⊆ bF` be the subsets
-`P = (F ∖ K) ∪ bF`, `Q = F ∖ K` and `B' = bF ∖ K`, read in `F` and in `bF`. If the inclusion
-`(bF, bF ∖ K) ⟶ ((F ∖ K) ∪ bF, F ∖ K)` of pairs of subsets of `X` induces an isomorphism on
-`H_n`, then so does the inclusion `(bF, B') ⟶ (P, Q)` into the inner pair of the triple
-`(F, P, Q)`. -/
-theorem isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion (hbF : bF ⊆ F) (hQP : Q ⊆ P)
-    (hP : ∀ x : F, x ∈ P ↔ (x : X) ∉ K ∨ (x : X) ∈ bF) (hQ : ∀ x : F, x ∈ Q ↔ (x : X) ∉ K)
-    (hB' : ∀ b : bF, b ∈ B' ↔ (b : X) ∉ K) {n : ℕ}
-    (hiso : IsIso (TopPair.singularHomologyMap (TopPair.ofInclusionMap (X := TopCat.of X)
-      (Y := TopCat.of X) (s := bF \ K) (t := bF) (s' := F \ K) (t' := (F \ K) ∪ bF)
-      sdiff_subset subset_union_left (ContinuousMap.inclusion subset_union_right)
-      fun _ hx ↦ ⟨hbF hx.1, hx.2⟩) M n)) :
+`P = (F ∖ K) ∪ bF`, `Q = F ∖ K` and `B' = bF ∖ K`, read in `F` and in `bF`. The inclusion
+`(bF, B') ⟶ (P, Q)` into the inner pair of the triple `(F, P, Q)` induces an isomorphism on `H_n`
+if and only if the inclusion `(bF, bF ∖ K) ⟶ ((F ∖ K) ∪ bF, F ∖ K)` of pairs of subsets of `X`
+does. -/
+theorem isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion_iff (hbF : bF ⊆ F)
+    (hQP : Q ⊆ P) (hP : ∀ x : F, x ∈ P ↔ (x : X) ∉ K ∨ (x : X) ∈ bF)
+    (hQ : ∀ x : F, x ∈ Q ↔ (x : X) ∉ K) (hB' : ∀ b : bF, b ∈ B' ↔ (b : X) ∉ K) {n : ℕ} :
     IsIso (TopPair.singularHomologyMap (ofSubsetInnerPairMap hQP
       (TopCat.ofHom (ContinuousMap.inclusion hbF)) (fun b ↦ (hP _).2 (Or.inr b.property))
-      fun b hb ↦ (hQ _).2 ((hB' b).1 hb)) M n) := by
+      fun b hb ↦ (hQ _).2 ((hB' b).1 hb)) M n) ↔
+    IsIso (TopPair.singularHomologyMap (TopPair.ofInclusionMap (X := TopCat.of X)
+      (Y := TopCat.of X) (s := bF \ K) (t := bF) (s' := F \ K) (t' := (F \ K) ∪ bF)
+      sdiff_subset subset_union_left (ContinuousMap.inclusion subset_union_right)
+      fun _ hx ↦ ⟨hbF hx.1, hx.2⟩) M n) := by
   have hPX : (F \ K) ∪ bF ⊆ F := union_subset sdiff_subset hbF
   -- the pair `(P, Q)` of subsets of `F` is the pair `((F ∖ K) ∪ bF, F ∖ K)` of subsets of `X`
   let e : TopPair.ofInclusion (X := TopCat.of X) (subset_union_left : F \ K ⊆ (F \ K) ∪ bF) ≅
@@ -159,8 +159,8 @@ theorem isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion (hbF : bF ⊆ F
     rw [← TopPair.singularHomologyMapIso_hom]; infer_instance
   have : IsIso (TopPair.singularHomologyMap e'.hom M n) := by
     rw [← TopPair.singularHomologyMapIso_hom]; infer_instance
-  rw [hfac, TopPair.singularHomologyMap_comp, TopPair.singularHomologyMap_comp]
-  infer_instance
+  rw [hfac, TopPair.singularHomologyMap_comp, TopPair.singularHomologyMap_comp,
+    isIso_comp_left_iff, isIso_comp_right_iff]
 
 end Corner
 
@@ -217,7 +217,8 @@ theorem exists_singularHomologyMap_ofSubsetInnerPairMap_eq_singularHomologyδOfS
         localHomologyMap R (ContinuousMap.inclusion hCbF)
           (ContinuousMap.preimage_inclusion_singleton hCbF c).le d γ := by
   have hKc : (c : X) ∈ K := mem_of_mem_nhdsWithin (hbF (hCbF c.property)) hK
-  have := isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion R hbF hQP hP hQ hB' hiso
+  have :=
+    (isIso_singularHomologyMap_ofSubsetInnerPairMap_inclusion_iff R hbF hQP hP hQ hB').2 hiso
   have := isIso_localHomologyMap_codRestrict_inclusion R hbF hP (Set.inclusion hCbF c) hK d
   exact exists_singularHomologyMap_ofSubsetInnerPairMap_eq_and_eq R hQP
     (ContinuousMap.inclusion hbF) _ _ (z := Set.inclusion hCbF c) (fun h ↦ (hB' _).1 h hKc)
